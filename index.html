@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A small static web page boilerplate: semantic HTML, plain CSS, and a little JavaScript."
+    />
+    <title>Static Page</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="#top">Static Page</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        Menu
+      </button>
+      <nav id="site-nav" class="site-nav" data-open="false">
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <p class="eyebrow">Boilerplate</p>
+        <h1>A clean starting point for a static site.</h1>
+        <p class="lede">
+          Semantic HTML, one stylesheet, and a short script. No build step, no
+          framework — open <code>index.html</code> and start editing.
+        </p>
+        <a class="button" href="#features">See what’s included</a>
+      </section>
+
+      <section id="about" class="section">
+        <h2>About</h2>
+        <p>
+          This page is a layout you can replace. Keep the structure, swap the
+          copy, and drop in your own styles. Everything lives in three files.
+        </p>
+      </section>
+
+      <section id="features" class="section">
+        <h2>Features</h2>
+        <ul class="cards">
+          <li>
+            <h3>No build</h3>
+            <p>Open the file in a browser, or serve the folder with any static host.</p>
+          </li>
+          <li>
+            <h3>Responsive</h3>
+            <p>The layout stacks on small screens and stays readable on wide ones.</p>
+          </li>
+          <li>
+            <h3>Accessible basics</h3>
+            <p>Landmarks, a labelled menu button, and focus styles are already in place.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section id="contact" class="section">
+        <h2>Contact</h2>
+        <p>
+          Replace this block with your own details, or wire the form to a
+          service you choose.
+        </p>
+        <form class="contact-form" action="#" method="post">
+          <label>
+            Name
+            <input type="text" name="name" autocomplete="name" required />
+          </label>
+          <label>
+            Email
+            <input type="email" name="email" autocomplete="email" required />
+          </label>
+          <label>
+            Message
+            <textarea name="message" rows="4" required></textarea>
+          </label>
+          <button class="button" type="submit">Send</button>
+          <p class="form-note" role="status" hidden></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>&copy; <span id="year"></span> Static Page</p>
+    </footer>
+    <script src="js/main.js"></script>
+  </body>
+</html>
