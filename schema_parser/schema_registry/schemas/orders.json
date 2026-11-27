@@ -1,0 +1,27 @@
+{
+  "schema_name": "orders",
+  "current_version": 1,
+  "versions": [
+    {
+      "version": 1,
+      "fields": [
+        "order_id",
+        "amount",
+        "paid",
+        "items",
+        "shipping.method",
+        "src.customer_id"
+      ],
+      "added_fields": [
+        "order_id",
+        "amount",
+        "paid",
+        "items",
+        "shipping.method",
+        "src.customer_id"
+      ],
+      "created_at": "2026-11-27T10:54:46+00:00",
+      "source_file_id": "schema=orders/customer_id=c001/orders_2026_11.json"
+    }
+  ]
+}

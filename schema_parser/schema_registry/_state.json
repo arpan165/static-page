@@ -1,0 +1,54 @@
+{
+  "files": {
+    "schema=events/customer_id=c002/events.json": {
+      "sha256": "b181fccfca15b755f633e91083c8f7883851fb083cff31bca54f9602c68f2ef4",
+      "modified_at": "2026-11-27T10:54:39.882895+00:00",
+      "size": 175,
+      "schema_name": "events",
+      "customer_id": "c002",
+      "schema_version": 1,
+      "records": 2,
+      "processed_at": "2026-11-27T11:06:46+00:00"
+    },
+    "schema=orders/customer_id=c001/orders_2026_11.json": {
+      "sha256": "e0f32b72eb5f3b9ea2dbb93bc62e7103d63fd5a178716d7f14bb2f8d26a023fc",
+      "modified_at": "2026-11-27T11:04:38.037227+00:00",
+      "size": 265,
+      "schema_name": "orders",
+      "customer_id": "c001",
+      "schema_version": 1,
+      "records": 2,
+      "processed_at": "2026-11-27T11:06:46+00:00"
+    },
+    "schema=users/customer_id=c001/user_001.json": {
+      "sha256": "5168dc18d8618ca8c0d1a3a468ef9cdd94d5d26d92d543cbe92ba056ddd9b9f5",
+      "modified_at": "2026-11-27T11:01:04.885776+00:00",
+      "size": 113,
+      "schema_name": "users",
+      "customer_id": "c001",
+      "schema_version": 2,
+      "records": 1,
+      "processed_at": "2026-11-27T11:06:46+00:00"
+    },
+    "schema=users/customer_id=c002/user_002.json": {
+      "sha256": "526a595b2ff877cd1957b92b10c46ccd4c851af0451130212fee26c0acf0733d",
+      "modified_at": "2026-11-27T11:04:46.922646+00:00",
+      "size": 102,
+      "schema_name": "users",
+      "customer_id": "c002",
+      "schema_version": 2,
+      "records": 1,
+      "processed_at": "2026-11-27T11:06:46+00:00"
+    },
+    "schema=users/customer_id=c002/user_003.json": {
+      "sha256": "3034a4fb2b8a0492ef63fea9983531b5870f41c5ba59088046630cb88ec1ffe7",
+      "modified_at": "2026-11-27T10:54:39.881103+00:00",
+      "size": 163,
+      "schema_name": "users",
+      "customer_id": "c002",
+      "schema_version": 2,
+      "records": 1,
+      "processed_at": "2026-11-27T11:06:46+00:00"
+    }
+  }
+}

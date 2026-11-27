@@ -1,0 +1,191 @@
+{
+  "version": 4,
+  "fields": {
+    "event": {
+      "type": "string",
+      "added_in_version": 1,
+      "sources": [
+        "events"
+      ]
+    },
+    "ts": {
+      "type": "string",
+      "added_in_version": 1,
+      "sources": [
+        "events"
+      ]
+    },
+    "meta.ip": {
+      "type": "string",
+      "added_in_version": 1,
+      "sources": [
+        "events"
+      ]
+    },
+    "duration_s": {
+      "type": "string",
+      "added_in_version": 1,
+      "sources": [
+        "events"
+      ]
+    },
+    "order_id": {
+      "type": "string",
+      "added_in_version": 2,
+      "sources": [
+        "orders"
+      ]
+    },
+    "amount": {
+      "type": "string",
+      "added_in_version": 2,
+      "sources": [
+        "orders"
+      ]
+    },
+    "paid": {
+      "type": "string",
+      "added_in_version": 2,
+      "sources": [
+        "orders"
+      ]
+    },
+    "items": {
+      "type": "string",
+      "added_in_version": 2,
+      "sources": [
+        "orders"
+      ]
+    },
+    "shipping.method": {
+      "type": "string",
+      "added_in_version": 2,
+      "sources": [
+        "orders"
+      ]
+    },
+    "src.customer_id": {
+      "type": "string",
+      "added_in_version": 2,
+      "sources": [
+        "orders"
+      ]
+    },
+    "id": {
+      "type": "string",
+      "added_in_version": 3,
+      "sources": [
+        "users"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "added_in_version": 3,
+      "sources": [
+        "users"
+      ]
+    },
+    "age": {
+      "type": "string",
+      "added_in_version": 3,
+      "sources": [
+        "users"
+      ]
+    },
+    "address.city": {
+      "type": "string",
+      "added_in_version": 3,
+      "sources": [
+        "users"
+      ]
+    },
+    "address.zip": {
+      "type": "string",
+      "added_in_version": 3,
+      "sources": [
+        "users"
+      ]
+    },
+    "tags": {
+      "type": "string",
+      "added_in_version": 3,
+      "sources": [
+        "users"
+      ]
+    },
+    "address.geo.lat": {
+      "type": "string",
+      "added_in_version": 4,
+      "sources": [
+        "users"
+      ]
+    },
+    "address.geo.lon": {
+      "type": "string",
+      "added_in_version": 4,
+      "sources": [
+        "users"
+      ]
+    },
+    "email": {
+      "type": "string",
+      "added_in_version": 4,
+      "sources": [
+        "users"
+      ]
+    }
+  },
+  "history": [
+    {
+      "version": 1,
+      "added_fields": [
+        "event",
+        "ts",
+        "meta.ip",
+        "duration_s"
+      ],
+      "triggered_by_schema": "events",
+      "triggered_by_file_id": "schema=events/customer_id=c002/events.json",
+      "at": "2026-11-27T10:54:46+00:00"
+    },
+    {
+      "version": 2,
+      "added_fields": [
+        "order_id",
+        "amount",
+        "paid",
+        "items",
+        "shipping.method",
+        "src.customer_id"
+      ],
+      "triggered_by_schema": "orders",
+      "triggered_by_file_id": "schema=orders/customer_id=c001/orders_2026_11.json",
+      "at": "2026-11-27T10:54:46+00:00"
+    },
+    {
+      "version": 3,
+      "added_fields": [
+        "id",
+        "name",
+        "age",
+        "address.city",
+        "address.zip",
+        "tags"
+      ],
+      "triggered_by_schema": "users",
+      "triggered_by_file_id": "schema=users/customer_id=c001/user_001.json",
+      "at": "2026-11-27T10:54:46+00:00"
+    },
+    {
+      "version": 4,
+      "added_fields": [
+        "address.geo.lat",
+        "address.geo.lon",
+        "email"
+      ],
+      "triggered_by_schema": "users",
+      "triggered_by_file_id": "schema=users/customer_id=c002/user_003.json",
+      "at": "2026-11-27T10:54:46+00:00"
+    }
+  ]
+}

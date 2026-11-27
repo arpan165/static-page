@@ -1,0 +1,48 @@
+{
+  "schema_name": "users",
+  "current_version": 2,
+  "versions": [
+    {
+      "version": 1,
+      "fields": [
+        "id",
+        "name",
+        "age",
+        "address.city",
+        "address.zip",
+        "tags"
+      ],
+      "added_fields": [
+        "id",
+        "name",
+        "age",
+        "address.city",
+        "address.zip",
+        "tags"
+      ],
+      "created_at": "2026-11-27T10:54:46+00:00",
+      "source_file_id": "schema=users/customer_id=c001/user_001.json"
+    },
+    {
+      "version": 2,
+      "fields": [
+        "id",
+        "name",
+        "age",
+        "address.city",
+        "address.zip",
+        "tags",
+        "address.geo.lat",
+        "address.geo.lon",
+        "email"
+      ],
+      "added_fields": [
+        "address.geo.lat",
+        "address.geo.lon",
+        "email"
+      ],
+      "created_at": "2026-11-27T10:54:46+00:00",
+      "source_file_id": "schema=users/customer_id=c002/user_003.json"
+    }
+  ]
+}

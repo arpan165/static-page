@@ -1,0 +1,4 @@
+[
+  {"order_id": "o-100", "amount": 125000, "paid": true, "items": [{"sku": "A1", "qty": 2}], "shipping": {"method": "express"}},
+  {"order_id": "o-101", "amount": 99999, "paid": false, "items": [], "shipping": {"method": "standard"}, "customer_id": "legacy-77"}
+]

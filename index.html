@@ -19,6 +19,7 @@
       <nav id="site-nav" class="site-nav" data-open="false">
         <a href="#about">About</a>
         <a href="#features">Features</a>
+        <a href="#todos">Todos</a>
         <a href="#contact">Contact</a>
       </nav>
     </header>
@@ -60,6 +61,43 @@
         </ul>
       </section>
 
+      <section id="todos" class="section">
+        <h2>Todos</h2>
+        <p>
+          A small task tracker. Your list is saved in this browser's local
+          storage, so it stays after a reload but is not synced anywhere else.
+        </p>
+        <div class="todo-app">
+          <form class="todo-form">
+            <label class="visually-hidden" for="todo-input">New todo</label>
+            <input
+              id="todo-input"
+              type="text"
+              name="todo"
+              placeholder="What needs doing?"
+              autocomplete="off"
+              maxlength="200"
+              required
+            />
+            <button class="button" type="submit">Add</button>
+          </form>
+
+          <div class="todo-toolbar">
+            <p class="todo-count" aria-live="polite"></p>
+            <div class="todo-filters" role="group" aria-label="Filter todos">
+              <button type="button" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-filter="active" aria-pressed="false">Active</button>
+              <button type="button" data-filter="done" aria-pressed="false">Done</button>
+            </div>
+          </div>
+
+          <ul class="todo-list"></ul>
+
+          <button class="todo-clear" type="button" hidden>Clear completed</button>
+          <p class="todo-storage-note" role="status" hidden></p>
+        </div>
+      </section>
+
       <section id="contact" class="section">
         <h2>Contact</h2>
         <p>
@@ -89,5 +127,6 @@
       <p>&copy; <span id="year"></span> Static Page</p>
     </footer>
     <script src="js/main.js"></script>
+    <script src="js/todos.js"></script>
   </body>
 </html>

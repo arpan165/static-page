@@ -1,0 +1,23 @@
+{
+  "schema_name": "events",
+  "current_version": 1,
+  "versions": [
+    {
+      "version": 1,
+      "fields": [
+        "event",
+        "ts",
+        "meta.ip",
+        "duration_s"
+      ],
+      "added_fields": [
+        "event",
+        "ts",
+        "meta.ip",
+        "duration_s"
+      ],
+      "created_at": "2026-11-27T10:54:46+00:00",
+      "source_file_id": "schema=events/customer_id=c002/events.json"
+    }
+  ]
+}
