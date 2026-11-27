@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import logging
 import sys
@@ -35,7 +36,19 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s")
+    # One run at a time (cron fires every 2 min; a slow run must not overlap the next).
+    args.registry.mkdir(parents=True, exist_ok=True)
+    lock = open(args.registry / ".lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("Another run is in progress; skipping this one.")
+        return 0
+
     report = run(args.input, args.output, args.registry, full=args.full)
+    since = report.since.isoformat(timespec="seconds") if report.since else "none (all files eligible)"
+    print(f"Last processed time: {since} -> {len(report.eligible)} eligible file(s); "
+          f"checkpoint now {report.checkpoint}")
     if report.changes:
         print("Changes since last run:")
         for ch in report.changes:
@@ -47,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     summary = {
         "changes": report.changes,
         "processed": len(report.processed),
-        "skipped_unchanged": len(report.skipped),
+        "eligible": len(report.eligible),
+        "skipped_not_modified": len(report.skipped),
         "removed": report.removed,
         "failed": report.failed,
         "new_global_fields": report.new_global_fields,

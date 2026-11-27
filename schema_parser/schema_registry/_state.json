@@ -31,24 +31,24 @@
       "processed_at": "2026-11-27T11:06:46+00:00"
     },
     "schema=users/customer_id=c002/user_002.json": {
-      "sha256": "526a595b2ff877cd1957b92b10c46ccd4c851af0451130212fee26c0acf0733d",
-      "modified_at": "2026-11-27T11:04:46.922646+00:00",
-      "size": 102,
+      "sha256": "6d1e80ee9aeed5395f98b9f8a98df960cac57d4fca4320b5760b8029cdfad5db",
+      "modified_at": "2026-11-27T11:24:33.471720+00:00",
+      "size": 105,
       "schema_name": "users",
       "customer_id": "c002",
       "schema_version": 2,
       "records": 1,
-      "processed_at": "2026-11-27T11:06:46+00:00"
+      "processed_at": "2026-11-27T11:22:01+00:00"
     },
     "schema=users/customer_id=c002/user_003.json": {
-      "sha256": "3034a4fb2b8a0492ef63fea9983531b5870f41c5ba59088046630cb88ec1ffe7",
-      "modified_at": "2026-11-27T10:54:39.881103+00:00",
-      "size": 163,
+      "sha256": "98a898672d9ca0c12141ee5d781e43f3c3b4f900340458667606532cbc205ebf",
+      "modified_at": "2026-11-27T11:24:31.438267+00:00",
+      "size": 170,
       "schema_name": "users",
       "customer_id": "c002",
       "schema_version": 2,
       "records": 1,
-      "processed_at": "2026-11-27T11:06:46+00:00"
+      "processed_at": "2026-11-27T11:26:00+00:00"
     }
   }
 }

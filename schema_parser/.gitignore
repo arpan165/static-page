@@ -1,2 +1,4 @@
 __pycache__/
 *.tmp
+logs/
+schema_registry/.lock

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .changes import Checkpoint, find_modified_since
 from .discovery import discover, load_records, parse_file_id, sha256_of
 from .flatten import flatten
 from .global_schema import GlobalSchema
@@ -32,6 +33,9 @@ class RunReport:
     # touched  = mtime changed but content (sha256) is identical -> not reparsed
     # reparsed = unchanged file reparsed because of --full
     changes: list[dict] = field(default_factory=list)
+    since: datetime | None = None          # last processed time used for this run
+    eligible: list[str] = field(default_factory=list)  # files that passed the find/new/retry filter
+    checkpoint: str | None = None          # last processed time written by this run
 
 
 def _mtime_iso(path: Path) -> str:
@@ -75,14 +79,33 @@ def run(
     new_state: dict[str, dict] = {}
     state_dirty = False
 
+    run_started = datetime.now(timezone.utc)
+    checkpoint = Checkpoint(registry_dir)
+    report.since = None if full else checkpoint.read()
+
+    # Listing (names only) is needed to find new and deleted files.
     sources = discover(input_dir)
     present = {s.file_id for s in sources}
 
+    # Files modified since the last run: `find input -type f -newermt '<last processed time>'`.
+    # None means "consider every file" (first run, or --full).
+    modified = find_modified_since(input_dir, report.since) if report.since else None
+
     for src in sources:
+        prev = state.files.get(src.file_id)
+        eligible = (
+            modified is None
+            or prev is None                     # new file (also catches moved-in files with an old mtime)
+            or prev.get("needs_retry")          # failed last time
+            or src.file_id in modified          # modified since the last processed time
+        )
+        if not eligible:
+            report.skipped.append(src.file_id)
+            continue
+        report.eligible.append(src.file_id)
         try:
             digest = sha256_of(src.path)
             modified_at = _mtime_iso(src.path)
-            prev = state.files.get(src.file_id)
             prev_mtime = prev.get("modified_at") if prev else None
             same_content = prev is not None and prev["sha256"] == digest
             if same_content and not full:
@@ -102,6 +125,12 @@ def run(
         except (OSError, ValueError, UnicodeDecodeError) as exc:
             log.error("skipping %s: %s", src.file_id, exc)
             report.failed[src.file_id] = str(exc)
+            if prev is not None:
+                # Keep the old output rows, but retry this file on the next run even
+                # though its mtime will then be older than the checkpoint.
+                prev["needs_retry"] = True
+                prev["last_error"] = str(exc)
+                state_dirty = True
             continue
 
         fields = _ordered_fields(records)
@@ -169,6 +198,10 @@ def run(
     state.files.update(new_state)
     if report.processed or report.removed or state_dirty or not state.path.exists():
         state.save()
+    # Checkpoint last, and use the run's *start* time so files modified while this
+    # run was in progress are picked up next time.
+    checkpoint.write(run_started)
+    report.checkpoint = run_started.isoformat(timespec="seconds")
 
     report.global_version = global_schema.version
     return report

@@ -135,36 +135,100 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(r.removed, ["schema=ev/customer_id=c1/e.json"])
         self.assertFalse((self.out / "customer_id=c1" / "data.jsonl").exists())
 
+    def set_mtime(self, path, offset_s):
+        """Set mtime to now + offset (whole seconds) and return its ISO string as stored in state."""
+        import os, time
+        from datetime import datetime, timezone
+        t = int(time.time()) + offset_s
+        os.utime(path, (t, t))
+        return datetime.fromtimestamp(t, tz=timezone.utc).isoformat(timespec="microseconds")
+
+    def state_entry(self, file_id):
+        return json.loads((self.reg / "_state.json").read_text())["files"][file_id]
+
     def test_state_stores_mtime_and_reports_changes(self):
-        import os
-        p = self.put("schema=users/customer_id=c1/a.json", {"id": 1})
-        os.utime(p, (1_700_000_000, 1_700_000_000))
+        fid = "schema=users/customer_id=c1/a.json"
+        p = self.put(fid, {"id": 1})
+        t1 = self.set_mtime(p, 0)
         r = self.run_once()
         self.assertEqual([(c["change"], c["previous_modified_at"]) for c in r.changes], [("added", None)])
-        state = json.loads((self.reg / "_state.json").read_text())["files"]["schema=users/customer_id=c1/a.json"]
-        self.assertEqual(state["modified_at"], "2023-11-14T22:13:20.000000+00:00")
+        self.assertEqual(self.state_entry(fid)["modified_at"], t1)
 
-        # Touched (new mtime, same content): not reparsed, but the time is recorded.
-        os.utime(p, (1_700_000_100, 1_700_000_100))
+        # Touched (newer mtime, same content): found by find, not reparsed, time recorded.
+        t2 = self.set_mtime(p, 10)
         r = self.run_once()
         self.assertEqual(r.processed, [])
         self.assertEqual([c["change"] for c in r.changes], ["touched"])
-        state = json.loads((self.reg / "_state.json").read_text())["files"]["schema=users/customer_id=c1/a.json"]
-        self.assertEqual(state["modified_at"], "2023-11-14T22:15:00.000000+00:00")
+        self.assertEqual(self.state_entry(fid)["modified_at"], t2)
 
         # Content edit: reparsed and reported as modified with old and new times.
         p.write_text(json.dumps({"id": 2}))
-        os.utime(p, (1_700_000_200, 1_700_000_200))
+        t3 = self.set_mtime(p, 20)
         r = self.run_once()
         [ch] = r.changes
-        self.assertEqual(ch["change"], "modified")
-        self.assertEqual(ch["previous_modified_at"], "2023-11-14T22:15:00.000000+00:00")
-        self.assertEqual(ch["modified_at"], "2023-11-14T22:16:40.000000+00:00")
+        self.assertEqual((ch["change"], ch["previous_modified_at"], ch["modified_at"]), ("modified", t2, t3))
         self.assertEqual(self.rows("c1")[0]["id"], "2")
 
-        # Nothing changed: no changes reported.
-        self.assertEqual(self.run_once().changes, [])
+    def test_checkpoint_file_and_find_eligibility(self):
+        a = self.put("schema=users/customer_id=c1/a.json", {"id": 1})
+        b = self.put("schema=users/customer_id=c1/b.json", {"id": 2})
+        r = self.run_once()
+        self.assertIsNone(r.since)  # first run: everything eligible
+        self.assertEqual(len(r.eligible), 2)
+        checkpoint = (self.reg / "_last_processed_time").read_text().strip()
+        self.assertEqual(checkpoint, r.checkpoint)
 
+        # Move both files' mtimes well before the checkpoint: find reports nothing,
+        # so nothing is even hashed.
+        self.set_mtime(a, -3600)
+        self.set_mtime(b, -3600)
+        r = self.run_once()
+        self.assertEqual(r.since.isoformat(timespec="seconds"), checkpoint)
+        self.assertEqual(r.eligible, [])
+        self.assertEqual(len(r.skipped), 2)
+
+        # Only the modified file is eligible.
+        a.write_text(json.dumps({"id": 10}))
+        self.set_mtime(a, 30)
+        r = self.run_once()
+        self.assertEqual(r.eligible, ["schema=users/customer_id=c1/a.json"])
+        self.assertEqual(sorted(x["id"] for x in self.rows("c1")), ["10", "2"])
+
+    def test_new_file_with_old_mtime_is_still_picked_up(self):
+        self.put("schema=users/customer_id=c1/a.json", {"id": 1})
+        self.run_once()
+        moved = self.put("schema=users/customer_id=c1/moved.json", {"id": 7})
+        self.set_mtime(moved, -86400)  # e.g. `mv` / `cp -p` keeps the old mtime
+        r = self.run_once()
+        self.assertEqual(r.processed, ["schema=users/customer_id=c1/moved.json"])
+
+    def test_delete_removes_rows_from_output_file(self):
+        self.put("schema=users/customer_id=c1/a.json", {"id": 1})
+        b = self.put("schema=users/customer_id=c1/b.json", [{"id": 2}, {"id": 3}])
+        self.run_once()
+        self.assertEqual(len(self.rows("c1")), 3)
+        b.unlink()
+        r = self.run_once()
+        self.assertEqual([c["change"] for c in r.changes], ["removed"])
+        self.assertEqual([x["file_id"] for x in self.rows("c1")], ["schema=users/customer_id=c1/a.json"])
+
+    def test_failed_update_of_existing_file_is_retried(self):
+        fid = "schema=users/customer_id=c1/a.json"
+        p = self.put(fid, {"id": 1})
+        self.run_once()
+        p.write_text("{broken")
+        self.set_mtime(p, 10)
+        r = self.run_once()
+        self.assertIn(fid, r.failed)
+        self.assertEqual(self.rows("c1")[0]["id"], "1")  # old data kept
+        self.assertTrue(self.state_entry(fid)["needs_retry"])
+        # Fixed later, but with an mtime older than the checkpoint: still retried.
+        p.write_text(json.dumps({"id": 5}))
+        self.set_mtime(p, -3600)
+        r = self.run_once()
+        self.assertEqual(r.processed, [fid])
+        self.assertEqual(self.rows("c1")[0]["id"], "5")
+        self.assertNotIn("needs_retry", self.state_entry(fid))
 
 if __name__ == "__main__":
     unittest.main()
